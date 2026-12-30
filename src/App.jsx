@@ -834,7 +834,7 @@ function Header({ t, route, lang, onLang, bagCount, savedCount, onPick }) {
           <button onClick={onLang}>{lang === "en" ? "Español" : "English"}</button>
         </div>
       )}
-      <a className="word" href="#home">VERDE+</a>
+      <a className="word" href="#home" aria-label="VERDE+"><span aria-hidden="true">VERDE<i className="plus">+</i></span></a>
       <div className="links">
         {links.map(([id, label]) => (
           <a key={id} href={"#" + id} aria-current={route === id ? "page" : undefined} aria-expanded={MEGA.includes(id) ? mega === id : undefined} onClick={(e) => {
@@ -1550,6 +1550,7 @@ body{margin:0}
   .vp .shut{display:block}
 }
 @media (prefers-reduced-motion:reduce){.vp *,.vp *::before{animation:none!important;transition:none!important}}
+.word .plus{font-style:normal;position:relative;top:-.07em} /* centers + on the capital letters */
 /* iPhone browsers color unstyled buttons blue */
 :where(.vp) button,:where(.vp) select{color:inherit;-webkit-text-fill-color:currentColor}
 `;
