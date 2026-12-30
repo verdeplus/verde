@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { Home, ShoppingBag, Wrench, User, Eye, Plus, MessageCircle, ChevronLeft, ChevronRight, Info, Star, Globe, Gavel, Headset, CircleHelp, LogOut, Search, Heart, ScanFace, Trash2, Menu, X, Settings } from "lucide-react";
+import { Home, ShoppingBag, Wrench, User, Eye, Plus, MessageCircle, ChevronLeft, ChevronRight, Info, Star, Globe, Gavel, Headset, CircleHelp, LogOut, Search, Heart, ScanFace, ShoppingCart, Trash2, Menu, X, Settings } from "lucide-react";
 
 // Set your number (country code + number, digits only)
 const WHATSAPP = "18497107705";
@@ -59,7 +59,7 @@ const TEXT = {
   },
 };
 
-const TABS = [["home", Home], ["shop", ShoppingBag], ["services", Wrench], ["profile", User]];
+const TABS = [["home", Home], ["shop", ShoppingBag], ["services", Wrench], ["profile", User], ["bag", ShoppingCart]];
 
 const readRoute = () => window.location.hash.slice(1) || "home";
 
@@ -159,8 +159,29 @@ function Account({ t, first, list, onDelete, onLang, onErase }) {
         {tabs.map(([id, label]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}
       </div>
 
+      {tab !== "home" && <button className="mback" onClick={() => setTab("home")}><ChevronLeft size={20} /> {L("My profile", "Mi perfil")}</button>}
+
       {tab === "home" && (
-        <>
+        <div className="mmenu">
+          <section className="abox">
+            <h1>{given ? L(`Hey, ${given}!`, `¡Hola, ${given}!`) : L("My profile", "Mi perfil")}</h1>
+            <p>{L("Sign in or sign up to keep your prescriptions, orders and favorites together.", "Inicia sesión o regístrate para tener tus recetas, pedidos y favoritos en un solo lugar.")}</p>
+            {/* TODO: connect both buttons to Supabase Auth */}
+            <button className="mcta" onClick={() => setMsg(t.noAuth)}>{t.signin}</button>
+            <p className="msign">{L("Don’t have an account?", "¿No tienes cuenta?")} <button onClick={() => setMsg(t.noAuth)}>{L("Sign up", "Regístrate")}</button></p>
+            {msg && <p className="muted" role="status">{msg}</p>}
+          </section>
+          {[[Eye, t.rx, "rx"], [ShoppingBag, L("Orders", "Pedidos"), "orders"], [Heart, t.saved, "fav"], [Home, L("Addresses", "Direcciones"), "address"], [Info, L("Payments", "Pagos"), "pay"], [Wrench, t.exams, ""]].map(([Icon, label, id]) => (
+            <button className="row" key={label} onClick={() => (id ? setTab(id) : (window.location.hash = "services"))}><Icon size={22} /><span>{label}</span><ChevronRight size={20} /></button>
+          ))}
+          <h2>{L("Need help?", "¿Necesitas ayuda?")}</h2>
+          <p className="muted">{L("Message us on WhatsApp or check the common questions.", "Escríbenos por WhatsApp o revisa las preguntas frecuentes.")}</p>
+          <Profile t={t} onLang={onLang} onErase={() => { setAddr({ name: "", phone: "", address: "", city: "" }); onErase(); }} />
+        </div>
+      )}
+
+      {tab === "home" && (
+        <div className="dhome">
           <h2>{t.exams}</h2>
           <section className="abox row2">
             <p>{L("Need an updated prescription?", "¿Necesitas actualizar tu receta?")}</p>
@@ -171,7 +192,7 @@ function Account({ t, first, list, onDelete, onLang, onErase }) {
             <p>{L("We’re here to help.", "Estamos para ayudarte.")} {wa && <a href={wa} target="_blank" rel="noreferrer">{L("Chat on WhatsApp", "Chatea por WhatsApp")}</a>}</p>
             <button className="abtn" onClick={() => setTab("settings")}>{t.faq}</button>
           </section>
-        </>
+        </div>
       )}
 
       {tab === "orders" && (
@@ -1033,11 +1054,16 @@ export default function VerdePlus() {
           <Header t={t} route={route} lang={lang} onLang={toggleLang} bagCount={lines.reduce((n, l) => n + l.qty, 0)} savedCount={picks.saved.length} onPick={pickFromMenu} />
           <nav>
             
-            {TABS.map(([id, Icon]) => (
-              <a key={id} href={`#${id}`} aria-current={tab === id ? "page" : undefined}>
-                <Icon size={22} /> <span>{t[id]}</span>
-              </a>
-            ))}
+            {TABS.map(([id, Icon]) => {
+              const count = id === "bag" ? lines.reduce((n, l) => n + l.qty, 0) : 0;
+              const active = route === "bag" || route === "checkout" ? "bag" : tab;
+              return (
+                <a key={id} href={`#${id}`} aria-current={active === id ? "page" : undefined}>
+                  <span className="dicon"><Icon size={22} />{count > 0 && <sup>{count}</sup>}</span>
+                  <span>{id === "bag" ? (t === TEXT.es ? "Carrito" : "Cart") : t[id]}</span>
+                </a>
+              );
+            })}
           </nav>
           <main className={isForm ? "form" : route === "checkout" ? "pay-page" : tab}>
             {error && <p className="err" role="alert">{t.noSave}</p>}
@@ -1411,4 +1437,24 @@ body{margin:0}
 .panel.b::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#00000073,transparent 30%,transparent 50%,#000000bf)}
 /* Crops the thin dark edge that is part of the left hero photo */
 .vp .panel.a .cover{transform:scale(1.03)}
+.dicon{position:relative;display:flex}.dicon sup{position:absolute;top:-7px;right:-10px;min-width:17px;height:17px;line-height:17px;text-align:center;background:var(--green);color:#fff;border-radius:99px;padding:0 4px;font-size:.65rem;font-weight:600}
+@media (max-width:899px){.vp .wa{display:none}}
+.mmenu,.vp .mback{display:none}
+@media (max-width:899px){
+  .account .ahead,.account .atabs,.account .dhome{display:none}
+  .account .mmenu{display:block}
+  .vp .mback{display:flex;align-items:center;gap:6px;font-weight:600;padding:4px 0 18px}
+  .vp .mmenu h1{font-size:1.4rem;margin-bottom:10px}
+  .mmenu .abox p{color:#4a4f55;line-height:1.6}
+  .vp .mmenu .mcta{display:block;width:100%;text-align:center;background:#05655a;color:#fff;border-radius:99px;padding:15px;margin-top:18px;font-weight:600;text-decoration:none}
+  .vp .mmenu .row{border-bottom:1px solid #e4e4e0;padding:20px 4px;font-weight:500}
+  .mmenu .signout{display:none!important}
+  .vp .mmenu .msign{margin-top:18px}.vp .msign button{font-weight:700}
+  .vp nav:not(.fcol){left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));border-radius:99px;padding:5px;box-shadow:0 6px 24px #00000026;background:#fffffff2;z-index:5}
+  .vp nav:not(.fcol) a{flex:1;padding:8px 2px;border-radius:99px;color:#3d434a}
+  .vp nav:not(.fcol) a[aria-current]{background:#ececea;color:#05655a}
+  .vp nav:not(.fcol) a[aria-current] svg{color:#05655a}
+  .vp main:not(.home){padding-bottom:120px}
+  .vp main.home{padding-bottom:100px}
+}
 `;
