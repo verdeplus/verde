@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { Home, ShoppingBag, Wrench, User, Eye, Plus, MessageCircle, ChevronLeft, ChevronRight, Info, Star, Globe, Gavel, Headset, CircleHelp, LogOut, Search, Heart, ScanFace, ShoppingCart, Trash2, Menu, X, Settings, ArrowLeft, SlidersHorizontal, Rows3, LayoutGrid } from "lucide-react";
+import { Home, ShoppingBag, Wrench, User, Eye, Plus, MessageCircle, ChevronLeft, ChevronRight, Info, Star, Globe, Gavel, Headset, CircleHelp, LogOut, Search, Heart, ScanFace, ShoppingCart, Trash2, Menu, X, Settings, ArrowLeft, ShieldCheck, SlidersHorizontal, Rows3, LayoutGrid } from "lucide-react";
 
 // Set your number (country code + number, digits only)
 const WHATSAPP = "18497107705";
@@ -830,8 +830,12 @@ function Header({ t, route, lang, onLang, bagCount, savedCount, onPick }) {
       <button className="burger" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}>{open ? <X size={28} /> : <Menu size={28} />}</button>
       {(
         <div className={open ? "menu open" : "menu"} onClick={() => setOpen(false)}>
-          {[...links, ["search", t.search], ["saved", savedCount ? `${t.saved} (${savedCount})` : t.saved], ["bag", bagCount ? `${t.bag} (${bagCount})` : t.bag]].map(([id, label]) => <a key={id} href={"#" + id}>{label}</a>)}
-          <button onClick={onLang}>{lang === "en" ? "Español" : "English"}</button>
+          {/* Phone menu: only what the dock doesn't already lead to */}
+          <div className="mtitle"><span>{lang === "en" ? "Shop all categories" : "Todas las categorías"}</span><button aria-label={t.close}><X size={28} /></button></div>
+          {links.slice(0, 3).map(([id, label]) => <a className="mcat" key={id} href={"#" + id}>{label}</a>)}
+          <hr />
+          <a className="mlink" href="#insurance"><ShieldCheck size={24} />{lang === "en" ? "Check your insurance" : "Consulta tu seguro"}</a>
+          {WHATSAPP && <a className="mlink" href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noreferrer"><MessageCircle size={24} />{lang === "en" ? "Chat with us" : "Chatea con nosotros"}</a>}
         </div>
       )}
       <a className="word" href="#home" aria-label="VERDE+"><span aria-hidden="true">VERDE<i className="plus">+</i></span></a>
@@ -1551,6 +1555,14 @@ body{margin:0}
 }
 @media (prefers-reduced-motion:reduce){.vp *,.vp *::before{animation:none!important;transition:none!important}}
 .word .plus{font-style:normal;position:relative;top:-.07em} /* centers + on the capital letters */
+@media (max-width:899px){
+  .vp .site .menu{position:fixed;inset:0;height:auto;z-index:6;padding:calc(20px + env(safe-area-inset-top)) 24px 40px}
+  .vp:has(.menu.open) nav:not(.fcol){display:none}
+  .vp .site .menu>.mtitle{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;font-weight:600;color:#3d434a}
+  .vp .site .menu>.mcat{font-family:'Source Serif 4',Georgia,serif;font-size:1.7rem;font-weight:500;color:#111;text-decoration:none;padding:14px 0}
+  .vp .site .menu>hr{border:0;border-top:1px solid #ddd;padding:0;margin:14px 0}
+  .vp .site .menu>.mlink{display:flex;align-items:center;gap:16px;color:var(--green-deep);font-weight:600;text-decoration:none}
+}
 /* iPhone browsers color unstyled buttons blue */
 :where(.vp) button,:where(.vp) select{color:inherit;-webkit-text-fill-color:currentColor}
 `;
