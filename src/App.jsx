@@ -21,7 +21,7 @@ const TEXT = {
     coverAlt: "Model wearing round black sunglasses",
     from: "From RD$5,000", tryOn: "Try on", soonTry: "Coming soon",
     sunS: "Sunglasses in a range of shapes and colors.", shape: "Shape", color: "Color", round: "Round", square: "Square", oval: "Oval", hideF: "Hide filters", showF: "Show filters", frames: "frames", sortBy: "Sort by", featuredSort: "Featured", reset: "Reset",
-    haveRx: "Have a prescription?", haveRxS: "Add it now so we can confirm your lenses faster.", useSaved: "Saved prescription", enterT: "Enter your prescription values", enterS: "Type in each value. It is saved on this device.", photoT: "Send a photo", photoS: "We will contact you to receive it.", noneT: "No prescription", noneS: "Non-prescription lenses.", skip: "Skip for now, I will add it later", c_photo: "Prescription photo to be sent", c_none: "Non-prescription", c_later: "Prescription to be added later", lensL: "Lenses", included: "Included", review: "Review your order", preview: "Your WhatsApp message:", purchase: "Purchase on WhatsApp", payNote: "Any amount marked to confirm is agreed with you before you transfer.", later: "Save to bag for later", back: "Back", close: "Close", expired: "This prescription has expired", expShort: "Expires",
+    haveRx: "Have a prescription?", haveRxS: "Add it now so we can confirm your lenses faster.", useSaved: "Saved prescription", enterT: "Enter your prescription values", enterS: "Type in each value. It is saved on this device.", photoT: "Upload a photo", photoS: "From your library or camera.", noneT: "No prescription", noneS: "Non-prescription lenses.", skip: "Skip for now, I will add it later", c_photo: "Prescription photo to be sent", c_none: "Non-prescription", c_later: "Prescription to be added later", lensL: "Lenses", included: "Included", review: "Review your order", preview: "Your WhatsApp message:", purchase: "Purchase on WhatsApp", payNote: "Any amount marked to confirm is agreed with you before you transfer.", later: "Save to bag for later", back: "Back", close: "Close", expired: "This prescription has expired", expShort: "Expires",
     subtotal: "Subtotal", tbc: "to confirm", incl: "Included", suggested: "Suggested for you", noAdd: "Your saved prescription has no ADD value. We will confirm it with you.", widthT: "Width guide", widthS: "Frame width is measured across the whole front. Compare it with glasses that fit you well.", widthAsk: "Ask us for this frame’s width.",
     smart: "Smartglasses", smartS: "Eyewear with built-in technology.", byNumber: "Number",
     shipT: "Shipping option", domestic: "Domestic (Dominican Republic)", intl: "International", country: "Country", zip: "Postal code", total: "Total", atCheckout: "Free to RD$1,500, chosen at checkout",
@@ -45,7 +45,7 @@ const TEXT = {
     coverAlt: "Modelo con lentes de sol redondos negros",
     from: "Desde RD$5,000", tryOn: "Probar", soonTry: "Próximamente",
     sunS: "Lentes de sol en varias formas y colores.", shape: "Forma", color: "Color", round: "Redonda", square: "Cuadrada", oval: "Ovalada", hideF: "Ocultar filtros", showF: "Mostrar filtros", frames: "monturas", sortBy: "Ordenar por", featuredSort: "Destacados", reset: "Restablecer",
-    haveRx: "¿Tienes una receta?", haveRxS: "Agrégala ahora para confirmar tus lentes más rápido.", useSaved: "Receta guardada", enterT: "Ingresa los valores de tu receta", enterS: "Escribe cada valor. Se guarda en este dispositivo.", photoT: "Enviar una foto", photoS: "Te contactamos para recibirla.", noneT: "Sin receta", noneS: "Lentes sin graduación.", skip: "Omitir por ahora, la agrego después", c_photo: "Enviaré la foto de mi receta", c_none: "Sin graduación", c_later: "Agregaré la receta después", lensL: "Lentes", included: "Incluye", review: "Revisa tu pedido", preview: "Tu mensaje de WhatsApp:", purchase: "Comprar por WhatsApp", payNote: "Todo monto por confirmar se acuerda contigo antes de transferir.", later: "Guardar en la bolsa", back: "Atrás", close: "Cerrar", expired: "Esta receta está vencida", expShort: "Vence",
+    haveRx: "¿Tienes una receta?", haveRxS: "Agrégala ahora para confirmar tus lentes más rápido.", useSaved: "Receta guardada", enterT: "Ingresa los valores de tu receta", enterS: "Escribe cada valor. Se guarda en este dispositivo.", photoT: "Subir una foto", photoS: "Desde tu galería o cámara.", noneT: "Sin receta", noneS: "Lentes sin graduación.", skip: "Omitir por ahora, la agrego después", c_photo: "Enviaré la foto de mi receta", c_none: "Sin graduación", c_later: "Agregaré la receta después", lensL: "Lentes", included: "Incluye", review: "Revisa tu pedido", preview: "Tu mensaje de WhatsApp:", purchase: "Comprar por WhatsApp", payNote: "Todo monto por confirmar se acuerda contigo antes de transferir.", later: "Guardar en la bolsa", back: "Atrás", close: "Cerrar", expired: "Esta receta está vencida", expShort: "Vence",
     subtotal: "Subtotal", tbc: "por confirmar", incl: "Incluido", suggested: "Sugerido para ti", noAdd: "Tu receta guardada no tiene valor ADD. Lo confirmamos contigo.", widthT: "Guía de ancho", widthS: "El ancho se mide de lado a lado del frente. Compáralo con unos lentes que te queden bien.", widthAsk: "Pregúntanos el ancho de esta montura.",
     smart: "Lentes inteligentes", smartS: "Lentes con tecnología integrada.", byNumber: "Número",
     shipT: "Opción de envío", domestic: "Nacional (República Dominicana)", intl: "Internacional", country: "País", zip: "Código postal", total: "Total", atCheckout: "Gratis hasta RD$1,500, se elige al pagar",
@@ -593,6 +593,19 @@ function Checkout({ t, f, list, order, setOrder, onEnter, onClose, onAdd }) {
     document.body.style.overflow = "hidden";
     return () => { window.removeEventListener("keydown", esc); document.body.style.overflow = ""; };
   }, []);
+  const [asking, setAsking] = useState(false); // shows the library / camera choices
+  const addPhoto = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setAsking(false);
+    setOrder({ ...order, choice: "photo", photoUrl: URL.createObjectURL(file) });
+  };
+  const source = (label, capture) => (
+    <label className="opt pick">
+      <span><b>{label}</b></span><ChevronRight size={20} />
+      <input type="file" accept="image/*" capture={capture} onChange={addPhoto} />
+    </label>
+  );
   const choose = (k, id) => setOrder(k === "rx" ? { ...order, choice: id } : { ...order, sel: k === "vision" ? { vision: id } : { ...sel, [k]: id } });
   const back = () => {
     const k = steps[at - 1];
@@ -630,13 +643,25 @@ function Checkout({ t, f, list, order, setOrder, onEnter, onClose, onAdd }) {
             <p className="muted">{t.haveRxS}</p>
             {list.map((r, n) => option(r.id, `${t.useSaved} ${list.length - n}`, `OD ${r.odSph} · OS ${r.osSph} · PD ${r.pd}${r.exp && r.exp < today ? " · " + t.expired : ""}`, () => choose("rx", r.id)))}
             {option("enter", t.enterT, t.enterS, onEnter)}
-            {option("photo", t.photoT, t.photoS, () => choose("rx", "photo"))}
+            {option("photo", t.photoT, t.photoS, () => setAsking(!asking))}
+            {asking && (
+              <div className="sources">
+                {source(i ? "Elegir de la galería" : "Choose from library")}
+                {source(i ? "Tomar foto" : "Take photo", "environment")}
+              </div>
+            )}
             <button className="skip" onClick={() => choose("rx", "later")}>{t.skip}</button>
           </>
         )}
         {step === "review" && (
           <>
             <h2>{t.review}</h2>
+            {order.choice === "photo" && order.photoUrl && (
+              <div className="rxphoto">
+                <img src={order.photoUrl} alt={i ? "Foto de tu receta" : "Your prescription photo"} />
+                <p>{i ? "La foto no se envía sola. Adjúntala en el chat de WhatsApp." : "This photo isn’t sent automatically. Attach it in the WhatsApp chat."}</p>
+              </div>
+            )}
             <div className="swatches">
               {f.colors.map((c) => (
                 <button key={c} style={{ background: COLORS[c][0] }} aria-label={COLORS[c][li]} aria-pressed={c === key} onClick={() => setTint(f.name, c)} />
@@ -1563,6 +1588,11 @@ body{margin:0}
   .vp .site .menu>hr{border:0;border-top:1px solid #ddd;padding:0;margin:14px 0}
   .vp .site .menu>.mlink{display:flex;align-items:center;gap:16px;color:var(--green-deep);font-weight:600;text-decoration:none}
 }
+.sources{padding-left:18px}
+.vp .opt.pick{position:relative;font-size:1rem;color:var(--ink);cursor:pointer}
+.vp .opt.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.opt.pick:focus-within{outline:3px solid #0a8f75;outline-offset:2px}
+.rxphoto{display:flex;align-items:center;gap:12px;margin:12px 0}.rxphoto img{width:72px;height:72px;object-fit:cover;border-radius:12px}.rxphoto p{font-size:.85rem}
 /* iPhone browsers color unstyled buttons blue */
 :where(.vp) button,:where(.vp) select{color:inherit;-webkit-text-fill-color:currentColor}
 `;
