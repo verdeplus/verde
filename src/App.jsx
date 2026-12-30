@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import { Home, ShoppingBag, Wrench, User, Eye, Plus, MessageCircle, ChevronLeft, ChevronRight, Info, Star, Globe, Gavel, Headset, CircleHelp, LogOut, Search, Heart, ScanFace, ShoppingCart, Trash2, Menu, X, Settings } from "lucide-react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { Home, ShoppingBag, Wrench, User, Eye, Plus, MessageCircle, ChevronLeft, ChevronRight, Info, Star, Globe, Gavel, Headset, CircleHelp, LogOut, Search, Heart, ScanFace, ShoppingCart, Trash2, Menu, X, Settings, ArrowLeft, SlidersHorizontal, Rows3, LayoutGrid } from "lucide-react";
 
 // Set your number (country code + number, digits only)
 const WHATSAPP = "18497107705";
@@ -15,7 +15,7 @@ const TEXT = {
     emptyT: "No Prescriptions Yet", emptyS: "Add your first prescription to get started",
     add: "Add Prescription", soon: "This screen is built in a later step.",
     heroT: "Complete glasses, fair prices", heroS: "Starting at RD$5,000 with prescription lenses and anti-scratch.", glasses: "Eyeglasses", sun: "Sunglasses", sample: "Sample frames for preview.", ask: "Ask for price", order: "Order by WhatsApp", want: "Hi, I am interested in the frame",
-    rx: "My Prescriptions", h1: "See your island clearly", h2: "Your prescription, always with you", shopNow: "Shop eyeglasses", saveRx: "Save my prescription", perks: ["Prescription lenses included", "Anti-scratch", "Blue light filter add-on", "Free shipping in the DR"], featured: "Meet the frames", arsT: "Have ARS insurance?", arsS: "Write to us and ask whether your plan can help with your glasses.",
+    rx: "My Prescriptions", h1: "See your island clearly", h2: "Your prescription, always with you", shopNow: "Shop eyeglasses", shopSun: "Shop sunglasses", shopSmart: "Shop smartglasses", saveRx: "Save my prescription", perks: ["Prescription lenses included", "Anti-scratch", "Blue light filter add-on", "Free shipping in the DR"], featured: "Meet the frames", arsT: "Have ARS insurance?", arsS: "Write to us and ask whether your plan can help with your glasses.",
     exams: "Eye exams", insurance: "Insurance", signin: "Sign in", saved: "Favorites", favTitle: "Your favorites", favSub: "Buy one prescription pair and get 20% off additional prescription pairs", bag: "Your cart", search: "Search frames", addBag: "Select lenses and buy", remove: "Remove from bag", noFrames: "No frames here yet.", fresh: "New",
     care: "Eye care", helpT: "Need a hand?", helpS: "We’re here to help. Read common questions or chat with us.", chat: "Chat", fProducts: "Products", fRx: "Get a prescription", fSave: "Ways to save", fAbout: "About us", fShip: "Free Shipping",
     coverAlt: "Model wearing round black sunglasses",
@@ -39,7 +39,7 @@ const TEXT = {
     emptyT: "Aún no tienes recetas", emptyS: "Agrega tu primera receta para comenzar",
     add: "Agregar receta", soon: "Esta pantalla se construye en un paso posterior.",
     heroT: "Lentes completos, precios justos", heroS: "Desde RD$5,000 con lentes graduados y antirrayas.", glasses: "Lentes", sun: "Lentes de sol", sample: "Monturas de muestra.", ask: "Consultar precio", order: "Pedir por WhatsApp", want: "Hola, me interesa la montura",
-    rx: "Mis recetas", h1: "Mira tu isla con claridad", h2: "Tu receta, siempre contigo", shopNow: "Ver lentes", saveRx: "Guardar mi receta", perks: ["Lentes graduados incluidos", "Antirrayas", "Filtro de luz azul opcional", "Envío gratis en RD"], featured: "Conoce las monturas", arsT: "¿Tienes seguro ARS?", arsS: "Escríbenos y pregunta si tu plan puede ayudarte con tus lentes.",
+    rx: "Mis recetas", h1: "Mira tu isla con claridad", h2: "Tu receta, siempre contigo", shopNow: "Ver lentes", shopSun: "Ver lentes de sol", shopSmart: "Ver lentes inteligentes", saveRx: "Guardar mi receta", perks: ["Lentes graduados incluidos", "Antirrayas", "Filtro de luz azul opcional", "Envío gratis en RD"], featured: "Conoce las monturas", arsT: "¿Tienes seguro ARS?", arsS: "Escríbenos y pregunta si tu plan puede ayudarte con tus lentes.",
     exams: "Exámenes de la vista", insurance: "Seguro", signin: "Iniciar sesión", saved: "Favoritos", favTitle: "Tus favoritos", favSub: "Compra un par con receta y obtén 20% de descuento en pares con receta adicionales", bag: "Tu carrito", search: "Buscar monturas", addBag: "Elegir lentes y comprar", remove: "Quitar de la bolsa", noFrames: "Aún no hay monturas aquí.", fresh: "Nuevo",
     care: "Cuidado visual", helpT: "¿Necesitas ayuda?", helpS: "Estamos para ayudarte. Lee las preguntas frecuentes o chatea con nosotros.", chat: "Chat", fProducts: "Productos", fRx: "Tu receta", fSave: "Formas de ahorrar", fAbout: "Nosotros", fShip: "Envío gratis",
     coverAlt: "Modelo con lentes de sol redondos negros",
@@ -319,6 +319,7 @@ function Product({ t, f }) {
   return (
     <article className="product">
       <div className="shot">
+        {f.type === "smart" && <span className="badge">{t.smart}</span>}
         {f.imgs?.[key] ? <img src={f.imgs[key]} alt={`${f.name}, ${label(key)}`} /> : <Frame {...f} color={COLORS[key][0]} />}
         <button className="fav" aria-pressed={fav} aria-label={`${t.saved}: ${f.name}`} onClick={() => toggle("saved", f.name)}>
           <Heart size={20} fill={fav ? "currentColor" : "none"} />
@@ -422,7 +423,9 @@ function Cart({ t, list, lines, setLines, onEdit }) {
       <div className="empty">
         <ShoppingBag size={48} color="#b5b5b5" />
         <h2>{t.cartEmpty}</h2>
-        <a className="primary" href="#shop">{t.shopNow}</a>
+        <a className="opt" href="#glasses">{t.shopNow}</a>
+        <a className="opt" href="#sun">{t.shopSun}</a>
+        <a className="opt text" href="#smart">{t.shopSmart}</a>
       </div>
     );
   return (
@@ -659,6 +662,8 @@ function Shop({ t, view, preset, onPreset, lensPref, onClearLens }) {
   const [color, setColor] = useState("");
   const [sort, setSort] = useState("featured");
   const [side, setSide] = useState(true);
+  const [panel, setPanel] = useState(false);
+  const [grid, setGrid] = useState(false);
   const [type, setType] = useState(view === "sun" || view === "smart" ? view : "glasses");
   const [q, setQ] = useState("");
   const [note, setNote] = useState("");
@@ -688,18 +693,36 @@ function Shop({ t, view, preset, onPreset, lensPref, onClearLens }) {
     <>
       {picker ? (
         <>
-          <div className="hero"><h1>{t.heroT}</h1><p>{t.heroS}</p></div>
-          <div className="chips">
-            {[["glasses", t.glasses], ["sun", t.sun], ["smart", t.smart]].map(([id, label]) => (
-              <button key={id} aria-pressed={type === id} onClick={() => setType(id)}>{label}</button>
-            ))}
+          <div className="mhead">
+            <div className="mtop">
+              <a href="#home" aria-label={t.back}><ArrowLeft size={28} /></a>
+              <a href="#search" aria-label={t.search}><Search size={28} /></a>
+            </div>
+            <h1>{t[type]}</h1>
+            <p>{type === "glasses" ? t.heroS : type === "sun" ? t.sunS : t.smartS}</p>
+            {WHATSAPP && <a className="mchat" href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noreferrer">{t === TEXT.es ? "Chatea con nosotros" : "Chat with us"} ›</a>}
+          </div>
+          <div className="mbar">
+            <div className="mchips">
+              <button aria-expanded={panel} onClick={() => setPanel(!panel)}>
+                <SlidersHorizontal size={17} /> {t === TEXT.es ? "Filtros" : "Filters"}
+                {shapes.length + (color ? 1 : 0) > 0 && <b>{shapes.length + (color ? 1 : 0)}</b>}
+              </button>
+              {[["glasses", t.glasses], ["sun", t.sun], ["smart", t.smart]].map(([id, label]) => (
+                <button key={id} aria-pressed={type === id} onClick={() => setType(id)}>{label}</button>
+              ))}
+            </div>
+            <div className="mviews">
+              <button aria-label={t === TEXT.es ? "Lista" : "List"} aria-pressed={!grid} onClick={() => setGrid(false)}><Rows3 size={26} /></button>
+              <button aria-label={t === TEXT.es ? "Cuadrícula" : "Grid"} aria-pressed={grid} onClick={() => setGrid(true)}><LayoutGrid size={26} /></button>
+            </div>
           </div>
         </>
       ) : view === "saved" ? <div className="favhead"><h1>{t.favTitle}</h1><p>{t.favSub}</p></div> : <h1>{t[view]}</h1>}
       {view === "search" && <input type="search" aria-label={t.search} placeholder={t.search} value={q} onChange={(e) => setQ(e.target.value)} />}
       <div className={"catalog" + (picker && side ? " with-side" : "")}>
-        {picker && side && (
-          <aside className="side">
+        {picker && (side || panel) && (
+          <aside className={"side" + (panel ? " open" : "")}>
             <p className="crumbs"><a href="#home">{t.home}</a> › {t[type]}</p>
             <h1>{t[type]}</h1>
             <p>{type === "glasses" ? t.heroS : type === "sun" ? t.sunS : t.smartS}</p>
@@ -739,7 +762,7 @@ function Shop({ t, view, preset, onPreset, lensPref, onClearLens }) {
             </div>
           )}
           <p className="muted">{shown.length ? t.sample : t.noFrames}</p>
-          <div className="products">{shown.map((f) => <Product key={f.name} t={t} f={f} />)}</div>
+          <div className={"products" + (grid ? " two" : "")}>{shown.map((f) => <Product key={f.name} t={t} f={f} />)}</div>
         </div>
       </div>
       {note && <p className="err" role="status">{note}</p>}
@@ -805,8 +828,8 @@ function Header({ t, route, lang, onLang, bagCount, savedCount, onPick }) {
       {mega && <div className="scrim" onClick={() => setMega(null)} aria-hidden="true" />}
       {mega && <MegaMenu t={t} type={mega} onPick={(pick) => { setMega(null); onPick(pick); }} />}
       <button className="burger" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}>{open ? <X size={28} /> : <Menu size={28} />}</button>
-      {open && (
-        <div className="menu" onClick={() => setOpen(false)}>
+      {(
+        <div className={open ? "menu open" : "menu"} onClick={() => setOpen(false)}>
           {[...links, ["search", t.search], ["saved", savedCount ? `${t.saved} (${savedCount})` : t.saved], ["bag", bagCount ? `${t.bag} (${bagCount})` : t.bag]].map(([id, label]) => <a key={id} href={"#" + id}>{label}</a>)}
           <button onClick={onLang}>{lang === "en" ? "Español" : "English"}</button>
         </div>
@@ -954,6 +977,22 @@ function layoutCss() {
     .replace(/@media \(max-width:899px\)/g, phone ? "@media all" : "@media (max-width:899px), (max-height:499px)");
 }
 
+// Phone cart: slides up, slides down on close
+function CartSheet({ label, onClose, children }) {
+  const [closing, setClosing] = useState(false);
+  useEffect(() => {
+    if (!closing) return;
+    const id = setTimeout(onClose, 300);
+    return () => clearTimeout(id);
+  }, [closing]);
+  return (
+    <div className={closing ? "sheet closing" : "sheet"}>
+      <button className="shut" aria-label={label} onClick={() => setClosing(true)}><X size={28} /></button>
+      <div className="sheetbody">{children}</div>
+    </div>
+  );
+}
+
 export default function VerdePlus() {
   const [splash, setSplash] = useState(true);
   const [preset, setPreset] = useState(null); // shape chosen in the header menu
@@ -972,6 +1011,8 @@ export default function VerdePlus() {
     document.head.appendChild(m);
   }, []);
   const [route, setRoute] = useState(readRoute);
+  const back = useRef("home"); // page to return to when the cart closes
+  if (route !== "bag" && route !== "checkout") back.current = route;
   const [lang, setLang] = useState(() => load("vp-lang", navigator.language.startsWith("es") ? "es" : "en"));
   const [list, setList] = useState(() => load("vp-rx", []));
   const [error, setError] = useState(false);
@@ -1052,7 +1093,7 @@ export default function VerdePlus() {
       ) : (
         <>
           <Header t={t} route={route} lang={lang} onLang={toggleLang} bagCount={lines.reduce((n, l) => n + l.qty, 0)} savedCount={picks.saved.length} onPick={pickFromMenu} />
-          <nav>
+          <nav style={{ "--i": TABS.findIndex(([id]) => id === (route === "bag" || route === "checkout" ? "bag" : tab)) }}>
             
             {TABS.map(([id, Icon]) => {
               const count = id === "bag" ? lines.reduce((n, l) => n + l.qty, 0) : 0;
@@ -1065,7 +1106,7 @@ export default function VerdePlus() {
               );
             })}
           </nav>
-          <main className={isForm ? "form" : route === "checkout" ? "pay-page" : tab}>
+          <main key={tab} className={isForm ? "form" : route === "checkout" ? "pay-page" : tab}>
             {error && <p className="err" role="alert">{t.noSave}</p>}
             {isForm ? (
               <RxForm key={route} t={t} initial={editing} onSave={save} />
@@ -1076,7 +1117,9 @@ export default function VerdePlus() {
             ) : route === "checkout" ? (
               <Payment t={t} lines={lines} />
             ) : route === "bag" ? (
-              <Cart t={t} list={list} lines={lines} setLines={setLines} onEdit={editLine} />
+              <CartSheet label={t.close} onClose={() => go(back.current)}>
+                <Cart t={t} list={list} lines={lines} setLines={setLines} onEdit={editLine} />
+              </CartSheet>
             ) : tab === "shop" ? (
               <Shop key={route} t={t} view={route} preset={preset} onPreset={() => setPreset(null)} lensPref={lensPref} onClearLens={() => setLensPref(null)} />
             ) : tab === "profile" ? (
@@ -1117,7 +1160,7 @@ body{display:block;place-items:normal;min-width:0}
 
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500&display=swap');
-.vp{--green:#01D6C6;--ink:#111;--grey:#8a8a8a;min-height:100dvh;background:#fff;color:var(--ink);font-family:Poppins,system-ui,sans-serif}
+.vp{--green:#01D6C6;--green-ink:#06302a;--green-deep:#05655a;--green-dark:#0f4c43;--ink:#111;--grey:#8a8a8a;min-height:100dvh;background:#fff;color:var(--ink);font-family:Poppins,system-ui,sans-serif}
 .vp *{box-sizing:border-box;margin:0;padding:0}
 body{margin:0}
 .vp button{font:inherit;cursor:pointer;border:0;background:none}
@@ -1132,11 +1175,11 @@ body{margin:0}
 .muted{color:var(--grey);font-size:.9rem}
 .empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-top:12vh}
 .empty h2{font-size:1.15rem;color:#555}
-.vp .primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:420px;margin-top:20px;padding:15px;border-radius:12px;background:var(--green);color:#fff;font-weight:600}
+.vp .primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:420px;margin-top:20px;padding:15px;border-radius:12px;background:var(--green);color:var(--green-ink);font-weight:600}
 .vp nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -4px 20px #0000000f;padding:12px 8px calc(10px + env(safe-area-inset-bottom));z-index:2}
 .vp nav a{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--grey);text-decoration:none;font-size:.7rem}
 .vp nav a[aria-current]{color:var(--ink);font-weight:600}
-.vp nav a[aria-current] svg{color:var(--green)}
+.vp nav a[aria-current] svg{color:var(--green-deep)}
 .brand{display:none}
 .wa{position:fixed;right:20px;bottom:calc(96px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#2fc24a;color:#fff;z-index:3}
 @media (min-width:900px){.vp .wa{display:none}}
@@ -1219,7 +1262,7 @@ body{margin:0}
 .word{grid-column:1/-1;justify-self:start;font-size:1.25rem;font-weight:300;line-height:1.2}
 .tools{grid-column:1/-1;justify-content:flex-end}
 .links{display:none}.tools{display:flex;align-items:center;gap:16px}.tools a{display:flex;position:relative}
-.tools sup{position:absolute;top:-8px;right:-10px;min-width:18px;height:18px;line-height:18px;text-align:center;background:var(--green);color:#fff;border-radius:99px;padding:0 4px;font-size:.7rem;font-weight:600}
+.tools sup{position:absolute;top:-8px;right:-10px;min-width:18px;height:18px;line-height:18px;text-align:center;background:var(--green);color:var(--green-ink);border-radius:99px;padding:0 4px;font-size:.7rem;font-weight:600}
 .signin{display:none!important}
 .vp main{padding-top:calc(124px + env(safe-area-inset-top))}
 .vp main.home{padding-top:0}.panel{padding-top:80px}
@@ -1230,7 +1273,7 @@ body{margin:0}
 .product{background:#fff;border:1px solid #ececec;border-radius:16px;padding-bottom:16px}
 .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:16px}
 .vp .shot button{position:absolute;bottom:14px;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border-radius:99px;box-shadow:0 2px 8px #0000000f;height:42px}
-.vp .shot .fav{left:14px;width:42px;color:#222}.vp .shot .fav[aria-pressed="true"]{color:var(--green)}
+.vp .shot .fav{left:14px;width:42px;color:#222}.vp .shot .fav[aria-pressed="true"]{color:var(--green-deep)}
 .vp .shot .try{right:14px;padding:0 18px;font-size:.85rem;font-weight:500}
 .meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:16px 16px 0}
 .vp .meta h2{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:1.4rem;margin:0}
@@ -1238,8 +1281,8 @@ body{margin:0}
 .vp .swatches button{width:24px;height:24px;border-radius:50%}
 .vp .swatches [aria-pressed="true"]{box-shadow:0 0 0 2px #fff,0 0 0 4px #444}
 .vp .buy{display:block;width:calc(100% - 32px);margin:0 16px;padding:13px;border:1px solid #ddd;border-radius:99px;font-weight:600;color:#3d434a;transition:background .2s,border-color .2s,color .2s}
-.vp .buy:focus-visible,.vp .buy:active{background:var(--green);border-color:var(--green);color:#06302a}
-@media (hover:hover){.vp .buy:hover,.vp .shot button:not(.fav):hover{background:var(--green);border-color:var(--green);color:#06302a}}
+.vp .buy:focus-visible,.vp .buy:active{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+@media (hover:hover){.vp .buy:hover,.vp .shot button:not(.fav):hover{background:var(--green);border-color:var(--green);color:var(--green-ink)}}
 
 .meta{flex-wrap:wrap}.meta b{white-space:nowrap;font-size:.9rem;margin-left:auto}
 .side,.toolbar{display:none}
@@ -1272,7 +1315,7 @@ body{margin:0}
 .subtotal{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #eee;margin-top:28px;padding-top:16px}
 .view details{align-self:flex-start;font-size:.85rem;color:#555}.view summary{cursor:pointer;color:#05655a;font-weight:600}
 .vp .opt:hover{border-color:var(--green);background:#e6fcf7}
-.vp .skip{margin-top:22px;text-decoration:underline;color:#05655a;font-weight:600}
+.vp .skip{margin-top:22px;text-decoration:underline;color:var(--green-deep);font-weight:600}
 .steps .meta,.steps .swatches{padding-left:0;padding-right:0;text-align:left}
 .steps dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;text-align:left;font-size:.9rem;margin-bottom:16px}.steps dt{color:#777}
 .steps pre{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;font:inherit;font-size:.8rem;background:#f8f7f4;border-radius:12px;padding:14px;margin-top:6px}
@@ -1292,7 +1335,7 @@ body{margin:0}
 .lineacts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
 .vp .lineacts button:first-child,.vp .lineacts select{height:40px;min-width:40px;border:1px solid #999;border-radius:99px;background:#fff;display:grid;place-items:center;padding:0 10px;font:inherit}
 .vp .lineacts .link{margin-left:auto;color:#05655a;font-weight:600}
-.cart summary{cursor:pointer;color:#05655a;font-weight:600;font-size:.9rem}
+.cart summary{cursor:pointer;color:var(--green-deep);font-weight:600;font-size:.9rem}
 .cart dl div{margin-top:10px}.cart dt{font-weight:600;font-size:.85rem}.cart dd{display:flex;justify-content:space-between;gap:8px;font-size:.85rem}
 .vp .addrx{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:12px;border-radius:12px;background:#f6f6f4;font-weight:600}
 .vp .care{display:flex;gap:10px;border-top:1px solid #eee;margin-top:14px;padding-top:12px;font-size:.85rem}.vp .care input{display:inline;width:20px;height:20px;margin:0;flex:none}
@@ -1306,7 +1349,7 @@ body{margin:0}
 .vp .bank input{display:inline;width:20px;height:20px;margin:0;padding:0;accent-color:#05655a}
 @media (max-width:899px){.wide-only{display:none}.vp main.shop:has(.cart){padding-bottom:120px}}
 .sum{display:flex;justify-content:space-between;gap:12px}
-.vp .primary.wide{color:#06302a}
+.vp .primary.wide{color:var(--green-ink)}
 
 @media (min-width:900px){
   .vp nav:not(.fcol){display:none}
@@ -1346,7 +1389,7 @@ body{margin:0}
   .vp .herotext h1{font-size:2rem}
   .herotext div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .vp .herotext .pill{display:flex;align-items:center;justify-content:center;padding:14px 10px;font-size:.9rem;color:var(--ink)}
-  .vp .herotext .pill.main{background:var(--green);color:#06302a}
+  .vp .herotext .pill.main{background:var(--green);color:var(--green-ink)}
 }
 
 .vp .tline{padding:16px}
@@ -1380,14 +1423,14 @@ body{margin:0}
   .vp .favhead h1{font-size:4rem}
   .favhead p{font-size:1.2rem;margin-top:16px}
 }
-.vp .deal{color:#05655a;font-weight:600}
+.vp .deal{color:var(--green-deep);font-weight:600}
 
 .mega{display:none}
 @media (min-width:900px){
   .mega{display:flex;position:absolute;top:100%;left:0;right:0;background:#fff;color:var(--ink);border-top:1px solid #eee;min-height:300px;max-height:70vh;overflow-y:auto;box-shadow:0 18px 30px #0002;z-index:5}
   .mcol{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:32px 40px;min-width:200px}
   .mcol p{color:#777}.vp .mega .mcol a{color:var(--ink);text-decoration:none;font-weight:500}
-  .vp .mega .mcol a:hover{color:#05655a;text-decoration:underline}
+  .vp .mega .mcol a:hover{color:var(--green-deep);text-decoration:underline}
   .mpromo{margin-left:auto;width:32%;min-width:260px;background:#05655a;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:24px;padding:32px}
   .mpromo b{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:1.6rem;line-height:1.3}
   .vp .mega .mpromo a{background:#fff;color:var(--ink);border-radius:99px;padding:12px 24px;text-decoration:none;font-weight:600}
@@ -1401,7 +1444,7 @@ body{margin:0}
   .vp .site .links a[aria-expanded="true"]{color:#05655a}
   .vp .mega .mcol a{display:inline-flex;align-items:center;gap:10px;transition:transform .2s,color .2s}
   .vp .mega .mcol a::after{content:"→";opacity:0;transition:opacity .2s}
-  .vp .mega .mcol a:hover,.vp .mega .mcol a:focus-visible{color:#05655a;text-decoration:none;transform:translateX(4px)}
+  .vp .mega .mcol a:hover,.vp .mega .mcol a:focus-visible{color:var(--green-deep);text-decoration:none;transform:translateX(4px)}
   .vp .mega .mcol a:hover::after,.vp .mega .mcol a:focus-visible::after{opacity:1}
 }
 
@@ -1410,7 +1453,7 @@ body{margin:0}
 .vp .ahead h1{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:2.2rem}
 .atabs{display:flex;gap:28px;overflow-x:auto;border-bottom:1px solid #ddd;margin:20px 0 24px}
 .vp .atabs button{flex:none;padding:12px 0;border-bottom:2px solid transparent;color:#4a4f55;font-weight:500}
-.vp .atabs button[aria-pressed="true"]{border-color:#05655a;color:#05655a}
+.vp .atabs button[aria-pressed="true"]{border-color:var(--green-deep);color:var(--green-deep)}
 .vp .account h2{font-size:1.1rem;margin:28px 0 12px}
 .abox{display:block;background:#fff;border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 2px 10px #0000000d}
 .abox label{display:block;margin-bottom:14px}.abox input{display:block;width:100%}
@@ -1437,7 +1480,7 @@ body{margin:0}
 .panel.b::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#00000073,transparent 30%,transparent 50%,#000000bf)}
 /* Crops the thin dark edge that is part of the left hero photo */
 .vp .panel.a .cover{transform:scale(1.03)}
-.dicon{position:relative;display:flex}.dicon sup{position:absolute;top:-7px;right:-10px;min-width:17px;height:17px;line-height:17px;text-align:center;background:var(--green);color:#fff;border-radius:99px;padding:0 4px;font-size:.65rem;font-weight:600}
+.dicon{position:relative;display:flex}.dicon sup{position:absolute;top:-7px;right:-10px;min-width:17px;height:17px;line-height:17px;text-align:center;background:var(--green);color:var(--green-ink);border-radius:99px;padding:0 4px;font-size:.65rem;font-weight:600}
 @media (max-width:899px){.vp .wa{display:none}}
 .mmenu,.vp .mback{display:none}
 @media (max-width:899px){
@@ -1452,9 +1495,61 @@ body{margin:0}
   .vp .mmenu .msign{margin-top:18px}.vp .msign button{font-weight:700}
   .vp nav:not(.fcol){left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));border-radius:99px;padding:5px;box-shadow:0 6px 24px #00000026;background:#fffffff2;z-index:5}
   .vp nav:not(.fcol) a{flex:1;padding:8px 2px;border-radius:99px;color:#3d434a}
-  .vp nav:not(.fcol) a[aria-current]{background:#ececea;color:#05655a}
-  .vp nav:not(.fcol) a[aria-current] svg{color:#05655a}
+  .vp nav:not(.fcol) a[aria-current]{background:#ececea;color:var(--green-deep)}
+  .vp nav:not(.fcol) a[aria-current] svg{color:var(--green-deep)}
   .vp main:not(.home){padding-bottom:120px}
   .vp main.home{padding-bottom:100px}
 }
+.vp .empty .opt{display:block;width:100%;max-width:420px;padding:16px;border:1px solid #777;border-radius:99px;color:#111;font-weight:600;text-align:center;text-decoration:none}
+.vp .empty .opt.text{border:0}
+.vp .chips button:not([aria-pressed="true"]),.vp .shot .try{color:#111;-webkit-text-fill-color:#111}
+.mhead,.mbar,.badge{display:none}
+@media (max-width:899px){
+  .vp:has(.mhead) .site{display:none}
+  .vp main:has(.mhead){padding-top:env(safe-area-inset-top)}
+  .vp .mhead{display:block;text-align:center}
+  .mtop{display:flex;justify-content:space-between;padding:12px 0 18px}.vp .mtop a,.vp .mchat{color:#111}
+  .vp .mhead h1{font-size:1.5rem;margin-bottom:10px}.vp .mhead p{line-height:1.6;margin:0 0 10px}
+  .vp .mchat{font-weight:600;text-decoration:none}
+  .mbar{display:flex;align-items:center;gap:10px;padding:22px 0 16px;border-bottom:1px solid #ddd}
+  .mchips{display:flex;gap:10px;overflow-x:auto;flex:1;min-width:0}
+  .vp .mchips button{flex:none;display:flex;align-items:center;gap:8px;white-space:nowrap;border:1px solid #ddd;border-radius:99px;padding:11px 18px;font-size:.9rem;font-weight:600;color:#111;-webkit-text-fill-color:#111}
+  .vp .mchips button[aria-pressed="true"]{border-color:#111;background:#f4f4f2}
+  .mchips b{background:#f0f0ee;border-radius:99px;padding:0 8px}
+  .mviews{display:flex;gap:8px;border-left:1px solid #ddd;padding-left:10px}
+  .vp .mviews button{padding:4px;color:#999}.vp .mviews button[aria-pressed="true"]{color:#111}
+  .vp .toolbar{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
+  .vp .toolbar>button{display:none}.vp .toolbar select{border:0;background:transparent;font:inherit;font-weight:600;color:#111;width:auto}
+  .vp .side.open{display:block;padding:8px 0;border-bottom:1px solid #ddd}
+  .side.open>h1,.side.open>p{display:none}
+  .side.open label{display:flex;align-items:center;gap:10px;margin-top:12px}.vp .side.open input{width:18px;height:18px;margin:0}
+  .side.open i{width:16px;height:16px;border-radius:50%}.side.open details{padding:8px 0}
+  .catalog .muted{display:none}
+  .vp .catalog .product{border:0;padding:0;background:transparent;box-shadow:none}
+  .vp .catalog .shot{background:#f9f8f5}
+  .vp .catalog .meta h2{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:1.7rem}
+  .badge{display:block;position:absolute;top:16px;left:16px;background:#05655a;color:#fff;border-radius:6px;padding:6px 12px;font-size:.8rem}
+  .vp .catalog .products.two{grid-template-columns:1fr 1fr;gap:28px 10px}
+  .products.two .try,.products.two .buy,.products.two .badge{display:none}
+  .vp .catalog .products.two .meta{flex-direction:column;align-items:flex-start}.vp .catalog .products.two .meta h2{font-size:1.2rem}
+}
+.vp .shut{display:none}
+@keyframes vpfade{from{opacity:0}}
+@keyframes vpup{from{transform:translateY(100%)}}
+@keyframes vpdown{to{transform:translateY(100%)}}
+@media (max-width:899px){
+  .vp main{animation:vpfade .25s ease}.vp main:has(.sheet){animation:none}
+  .vp nav:not(.fcol)::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/5);border-radius:99px;background:#ececea;transform:translateX(calc(var(--i)*100%));transition:transform .35s cubic-bezier(.3,1.25,.5,1)}
+  .vp nav:not(.fcol) a{position:relative;transition:color .25s,transform .15s}
+  .vp nav:not(.fcol) a[aria-current]{background:transparent}
+  .vp nav:not(.fcol) a:active{transform:scale(1.15)}
+  .vp .site .menu{display:flex;height:calc(100dvh - 70px);max-height:none;background:#f9f8f5;box-shadow:none;padding-bottom:110px;transform:translateY(100%);visibility:hidden;transition:transform .35s ease,visibility .35s}
+  .vp .site .menu.open{transform:none;visibility:visible}
+  .vp .sheet{position:fixed;inset:0;z-index:6;overflow-y:auto;background:#fff;padding:calc(14px + env(safe-area-inset-top)) 20px 40px;animation:vpup .35s ease}
+  .vp .sheet.closing{animation:vpdown .3s ease forwards}
+  .vp .shut{display:block}
+}
+@media (prefers-reduced-motion:reduce){.vp *,.vp *::before{animation:none!important;transition:none!important}}
+/* iPhone browsers color unstyled buttons blue */
+:where(.vp) button,:where(.vp) select{color:inherit;-webkit-text-fill-color:currentColor}
 `;
